@@ -1,0 +1,15 @@
+{
+  "background_color": "#f90d0d",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "Neighbor SOS",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "Neighbor SOS",
+  "start_url": "/",
+  "theme_color": "#e60e0e",
+  "categories": [
+    "medical",
+    "social"
+  ]
+}
