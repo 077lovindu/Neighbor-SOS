@@ -1,0 +1,2360 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Neighbor SOS</title>
+  <style>
+    /* Design tokens & dark-slate palette */
+    :root {
+      --bg-app: #070b14;
+      --bg-card: #0f172a;
+      --bg-elev: #162033;
+      --bg-input: #090e1a;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --sky: #38bdf8;
+      --sky-btn: #0284c7;
+      --emerald: #34d399;
+      --emerald-btn: #059669;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --red: #dc2626;
+      --red-hover: #ef4444;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background: var(--bg-app);
+      color: var(--text);
+      font-family: "Noto Sans Sinhala", "Inter", system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    .hidden { display: none !important; }
+    .screen { display: none; }
+    .screen.is-active { display: block; }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(10, 16, 30, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 210px;
+    }
+
+    .house-badge {
+      flex-shrink: 0;
+      min-width: 54px;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+      background: rgba(2, 132, 199, 0.2);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: var(--sky);
+      font-weight: 800;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-text { min-width: 0; }
+    .brand-title {
+      font-size: 14px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button, input, select, textarea { font-family: inherit; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled, .btn.is-locked { opacity: 0.42; cursor: not-allowed; pointer-events: none; }
+    .btn-sm { padding: 6px 10px; font-size: 11px; }
+    .btn-amber { background: rgba(120, 53, 15, 0.6); border-color: #b45309; color: #fde68a; }
+    .btn-sky { background: var(--sky-btn); border-color: #38bdf8; color: #fff; }
+    .btn-emerald { background: var(--emerald-btn); border-color: #34d399; color: #fff; }
+    .btn-rose { background: rgba(136, 19, 55, 0.6); border-color: #be123c; color: #fecdd3; }
+    .btn-red { background: var(--red); border-color: #f87171; color: #fff; }
+    .btn-red:hover { background: var(--red-hover); }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .field-input, .field-select, .field-textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    .field-textarea { resize: vertical; min-height: 70px; }
+    .field-input:focus, .field-select:focus, .field-textarea:focus { border-color: var(--sky); }
+
+    .main-wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 16px 14px 96px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+
+    .card-elev {
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .banner {
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+    }
+    .banner-info { background: rgba(12, 74, 110, 0.55); border-color: #0284c7; color: #e0f2fe; }
+    .banner-ok { background: rgba(6, 78, 59, 0.6); border-color: #10b981; color: #d1fae5; }
+    .banner-warn { background: rgba(120, 53, 15, 0.6); border-color: #f59e0b; color: #fef3c7; }
+    .banner-alert { background: rgba(127, 29, 29, 0.85); border-color: #ef4444; color: #fee2e2; }
+
+    .admin-drawer {
+      border: 2px solid rgba(217, 119, 6, 0.8);
+      background: #101726;
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stepper { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .step-pill {
+      padding: 8px 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .step-pill.active { background: rgba(2, 132, 199, 0.24); border-color: var(--sky); color: #e0f2fe; }
+    .step-pill.done { background: rgba(5, 150, 105, 0.22); border-color: #10b981; color: #a7f3d0; }
+
+    .lang-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .lang-btn {
+      padding: 10px 8px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+    .lang-btn.active { background: rgba(2, 132, 199, 0.28); border-color: var(--sky); color: #e0f2fe; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    @media (min-width: 640px) {
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+      .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .dial-card {
+      display: block;
+      text-decoration: none;
+      text-align: center;
+      padding: 12px 8px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+    }
+    .dial-card.is-blocked {
+      opacity: 0.4;
+      pointer-events: none;
+      border-color: #ef4444;
+    }
+    .dial-num { font-size: 20px; font-weight: 900; }
+    .dial-name { font-size: 12px; font-weight: 800; margin-top: 2px; }
+
+    .cat-card {
+      width: 100%;
+      text-align: left;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .cat-card.active { border: 2px solid var(--rose); background: rgba(136, 19, 55, 0.35); }
+
+    .sos-btn {
+      width: 100%;
+      padding: 24px 16px;
+      border-radius: var(--radius-lg);
+      border: 2px solid #fca5a5;
+      background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+      color: #ffffff;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(185, 28, 28, 0.45);
+    }
+    .sos-btn:disabled { opacity: 0.35; cursor: not-allowed; box-shadow: none; }
+
+    .feed-list { display: flex; flex-direction: column; gap: 8px; max-height: 440px; overflow-y: auto; }
+    .feed-item {
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(127, 29, 29, 0.35);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      font-size: 12px;
+    }
+    .feed-item.is-read { background: var(--bg-input); border-color: var(--border-strong); opacity: 0.85; }
+    .feed-item.repeat-burglary-alert {
+      background: rgba(185, 28, 28, 0.72);
+      border: 2px solid #ff3b30;
+      box-shadow: 0 0 0 1px rgba(255, 59, 48, 0.4), 0 8px 20px rgba(220, 38, 38, 0.45);
+      opacity: 1;
+    }
+
+    .notes-list { display: flex; flex-direction: column; gap: 8px; max-height: 320px; overflow-y: auto; }
+    .note-item {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      font-size: 12px;
+    }
+    .note-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .note-tag {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(2, 132, 199, 0.2);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #bae6fd;
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .note-body {
+      margin-top: 6px;
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .dir-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    @media (min-width: 640px) { .dir-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .dir-card {
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      font-size: 12px;
+    }
+    .dir-card.self { border-color: #10b981; background: rgba(6, 78, 59, 0.3); }
+    .dir-card.banned { border-color: #ef4444; background: rgba(127, 29, 29, 0.35); }
+    .dir-card.repeat-burglary {
+      border: 2px solid #ff3b30;
+      background: rgba(185, 28, 28, 0.55);
+      box-shadow: 0 0 0 1px rgba(255, 59, 48, 0.25);
+    }
+
+    .choice-pair { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
+    .choice-tick {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .choice-tick input { width: 18px; height: 18px; accent-color: var(--sky); }
+
+    /* Call-style incoming SOS overlay */
+    .call-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 4, 8, 0.96);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .call-panel {
+      width: 100%;
+      max-width: 440px;
+      border-radius: 24px;
+      border: 2px solid #ff3b30;
+      background: linear-gradient(180deg, #2a0a10 0%, #0f172a 100%);
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(220, 38, 38, 0.55);
+    }
+    .call-pulse {
+      width: 74px;
+      height: 74px;
+      margin: 0 auto 14px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.25);
+      border: 2px solid #f87171;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 900;
+      color: #fecaca;
+      animation: pulseRing 1.1s infinite ease-in-out;
+    }
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.65); }
+      50% { transform: scale(1.08); box-shadow: 0 0 0 18px rgba(239, 68, 68, 0); }
+    }
+
+    /* Bottom 4-Tab Navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 45;
+      background: rgba(9, 14, 26, 0.98);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-strong);
+    }
+    .bottom-nav-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+      gap: 4px;
+    }
+    .nav-item {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 4px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .nav-item.active { background: rgba(2, 132, 199, 0.22); border-color: var(--sky); color: #e0f2fe; }
+    .unread-pill {
+      position: absolute;
+      top: 4px;
+      right: 12%;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--red);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div id="hdrHouseBadge" class="house-badge">SOS</div>
+        <div class="brand-text">
+          <div id="hdrTitle" class="brand-title">Neighbor SOS</div>
+          <div id="hdrSubtitle" class="brand-sub">30-House Network</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="permBtn" type="button" class="btn btn-sm btn-sky"></button>
+        <button id="testClickBtn" type="button" class="btn btn-sm"></button>
+        <button id="soundToggleBtn" type="button" class="btn btn-sm"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- Status Banner -->
+    <div id="statusBanner" class="banner banner-info hidden"></div>
+
+    <!-- Strict 7-Day Notes-Only Ban Banner -->
+    <div id="userBanBanner" class="banner banner-alert hidden">
+      <div id="userBanTitle"></div>
+      <div id="userBanDetail" style="font-size:12px;margin-top:4px;font-weight:600;"></div>
+      <div id="userBanRule" style="font-size:11px;margin-top:4px;color:#fecaca;"></div>
+    </div>
+
+    <!-- 4-Step Registration Wizard -->
+    <section id="regScreen" class="screen card">
+      <div style="border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:14px;">
+        <div style="font-size:11px;font-weight:800;color:var(--sky);">Neighbor SOS</div>
+        <h1 id="regHeading" style="margin:4px 0 0;font-size:20px;font-weight:900;"></h1>
+        <p id="regSubtext" style="margin:4px 0 0;font-size:12px;color:var(--muted);"></p>
+      </div>
+
+      <div class="stepper" style="margin-bottom:16px;">
+        <div id="stepPill1" class="step-pill active"></div>
+        <div id="stepPill2" class="step-pill"></div>
+        <div id="stepPill3" class="step-pill"></div>
+        <div id="stepPill4" class="step-pill"></div>
+      </div>
+
+      <form id="regForm" novalidate>
+        <!-- Step 1: Language + House + Owner + Nickname + Phone -->
+        <div id="regStep1" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="card-elev">
+            <div id="regLangLabel" class="field-label"></div>
+            <div class="lang-grid" role="group" aria-label="Language">
+              <button type="button" class="lang-btn" data-lang="si">සිංහල</button>
+              <button type="button" class="lang-btn" data-lang="en">English</button>
+              <button type="button" class="lang-btn" data-lang="mix">මිශ්‍ර</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label id="regHouseLabel" for="houseNumber" class="field-label"></label>
+              <select id="houseNumber" class="field-select"></select>
+            </div>
+            <div>
+              <label id="regOwnerLabel" for="ownerName" class="field-label"></label>
+              <input id="ownerName" type="text" required class="field-input" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label id="regNickLabel" for="houseNickname" class="field-label"></label>
+              <input id="houseNickname" type="text" required placeholder="අඹ ගහ ළඟ ගෙදර" class="field-input" />
+            </div>
+            <div>
+              <label id="regPhoneLabel" for="ownerPhone" class="field-label"></label>
+              <input id="ownerPhone" type="tel" required class="field-input" />
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;margin-top:4px;">
+            <button id="nextStep1Btn" type="button" class="btn btn-sky" style="padding:11px 20px;"></button>
+          </div>
+        </div>
+
+        <!-- Step 2: Burglary History -->
+        <div id="regStep2" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="card-elev">
+            <div id="regBurglaryQuestion" class="field-label" style="margin:0;font-size:14px;"></div>
+            <div class="choice-pair" role="radiogroup">
+              <label class="choice-tick">
+                <input id="regBurglaryNo" type="radio" name="regBurglaryChoice" value="no" checked />
+                <span id="regBurglaryNoText">නැත</span>
+              </label>
+              <label class="choice-tick">
+                <input id="regBurglaryYes" type="radio" name="regBurglaryChoice" value="yes" />
+                <span id="regBurglaryYesText">ඔව්</span>
+              </label>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;gap:10px;margin-top:4px;">
+            <button id="prevStep2Btn" type="button" class="btn" style="padding:11px 16px;"></button>
+            <button id="nextStep2Btn" type="button" class="btn btn-sky" style="padding:11px 20px;"></button>
+          </div>
+        </div>
+
+        <!-- Step 3: Optional Household Members (up to 6) -->
+        <div id="regStep3" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="card-elev">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+              <span id="regMembersTitle" class="field-label" style="margin:0;"></span>
+              <span id="regMembersOpt" style="font-size:11px;font-weight:800;color:var(--emerald);"></span>
+            </div>
+            <div id="regMembersContainer" class="grid-2"></div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;gap:10px;">
+            <button id="prevStep3Btn" type="button" class="btn" style="padding:11px 16px;"></button>
+            <button id="nextStep3Btn" type="button" class="btn btn-sky" style="padding:11px 20px;"></button>
+          </div>
+        </div>
+
+        <!-- Step 4: Nearby 4 Houses Lock -->
+        <div id="regStep4" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="card-elev">
+            <div id="regNearTitle" class="field-label"></div>
+            <div class="grid-4">
+              <div>
+                <label id="regNearLbl1" for="regNear1" class="field-label"></label>
+                <select id="regNear1" class="field-select"></select>
+              </div>
+              <div>
+                <label id="regNearLbl2" for="regNear2" class="field-label"></label>
+                <select id="regNear2" class="field-select"></select>
+              </div>
+              <div>
+                <label id="regNearLbl3" for="regNear3" class="field-label"></label>
+                <select id="regNear3" class="field-select"></select>
+              </div>
+              <div>
+                <label id="regNearLbl4" for="regNear4" class="field-label"></label>
+                <select id="regNear4" class="field-select"></select>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;gap:10px;">
+            <button id="prevStep4Btn" type="button" class="btn" style="padding:12px 16px;"></button>
+            <button id="registerSubmitBtn" type="submit" class="btn btn-emerald" style="flex:1;padding:13px 16px;font-size:15px;"></button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Main App (4 Tabs) -->
+    <section id="mainScreen" class="screen">
+      <!-- Tab 1: Home (SOS + Notes) -->
+      <div id="tab-home" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+          <div style="min-width:0;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+              <span id="profileHousePill" style="padding:3px 10px;border-radius:999px;background:rgba(5,150,105,0.22);border:1px solid #10b981;color:#a7f3d0;font-size:12px;font-weight:800;"></span>
+              <strong id="profileOwnerName" style="font-size:14px;">—</strong>
+              <span id="profileNickname" style="font-size:12px;color:var(--sky);">—</span>
+            </div>
+            <div id="profileMeta" style="font-size:11px;color:var(--muted);margin-top:4px;"></div>
+          </div>
+          <span id="burglaryBadge" class="hidden" style="padding:3px 8px;border-radius:8px;background:rgba(180,83,9,0.35);border:1px solid #f59e0b;color:#fde68a;font-size:11px;font-weight:700;"></span>
+        </div>
+
+        <div class="grid-3">
+          <a id="dial119Link" href="tel:119" class="dial-card">
+            <div class="dial-num" style="color:var(--sky);">119</div>
+            <div id="dial119Label" class="dial-name"></div>
+          </a>
+          <a id="dial1990Link" href="tel:1990" class="dial-card">
+            <div class="dial-num" style="color:var(--emerald);">1990</div>
+            <div id="dial1990Label" class="dial-name"></div>
+          </a>
+          <a id="dial110Link" href="tel:110" class="dial-card">
+            <div class="dial-num" style="color:var(--amber);">110</div>
+            <div id="dial110Label" class="dial-name"></div>
+          </a>
+        </div>
+
+        <div id="sosComposerCard" class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <strong id="catHeading" style="font-size:14px;"></strong>
+            <span id="selectedCategoryBadge" style="font-size:12px;font-weight:700;color:var(--rose);"></span>
+          </div>
+
+          <div class="grid-3">
+            <button type="button" class="cat-card active" data-cat="burglary">
+              <div id="catBurglaryTitle" style="font-size:13px;font-weight:800;"></div>
+              <div id="catBurglarySub" style="font-size:11px;color:var(--muted);"></div>
+            </button>
+            <button type="button" class="cat-card" data-cat="medical">
+              <div id="catMedicalTitle" style="font-size:13px;font-weight:800;"></div>
+              <div id="catMedicalSub" style="font-size:11px;color:var(--muted);"></div>
+            </button>
+            <button type="button" class="cat-card" data-cat="suspicious">
+              <div id="catSuspiciousTitle" style="font-size:13px;font-weight:800;"></div>
+              <div id="catSuspiciousSub" style="font-size:11px;color:var(--muted);"></div>
+            </button>
+          </div>
+
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#cbd5e1;cursor:pointer;">
+            <input id="silentSosChk" type="checkbox" style="width:16px;height:16px;accent-color:#ef4444;" />
+            <span id="silentSosLabel"></span>
+          </label>
+        </div>
+
+        <button id="sosDispatchBtn" type="button" class="sos-btn">
+          <div id="sosBtnMain" style="font-size:28px;letter-spacing:1px;"></div>
+          <div id="sosBtnSub" style="font-size:13px;font-weight:700;margin-top:4px;"></div>
+        </button>
+
+        <button id="testPingBtn" type="button" class="btn" style="padding:12px;font-size:13px;"></button>
+
+        <!-- Notes (සටහන්) Board — remains readable during 7-day block -->
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+            <div>
+              <strong id="notesHeading" style="font-size:14px;"></strong>
+              <div id="notesSub" style="font-size:11px;color:var(--muted);"></div>
+            </div>
+            <span id="notesCountBadge" style="font-size:11px;font-weight:700;color:var(--sky);"></span>
+          </div>
+
+          <form id="noteForm" class="card-elev" style="display:flex;flex-direction:column;gap:8px;">
+            <div class="grid-2">
+              <div>
+                <label id="noteCatLabel" for="noteCategorySelect" class="field-label"></label>
+                <select id="noteCategorySelect" class="field-select">
+                  <option value="road"></option>
+                  <option value="utility"></option>
+                  <option value="general"></option>
+                </select>
+              </div>
+              <div>
+                <div id="noteAuthorLabel" class="field-label"></div>
+                <div id="noteAuthorPreview" class="field-input" style="display:flex;align-items:center;color:var(--emerald);font-weight:700;font-size:12px;">—</div>
+              </div>
+            </div>
+            <div>
+              <label id="noteTextLabel" for="noteTextInput" class="field-label"></label>
+              <textarea id="noteTextInput" maxlength="280" class="field-textarea"></textarea>
+            </div>
+            <div style="display:flex;justify-content:flex-end;">
+              <button id="publishNoteBtn" type="submit" class="btn btn-sky btn-sm" style="padding:8px 14px;"></button>
+            </div>
+          </form>
+
+          <div id="notesFeed" class="notes-list"></div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Notifications -->
+      <div id="tab-notifications" class="card hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+          <div>
+            <strong id="notifHeading" style="font-size:16px;"></strong>
+            <div id="notifSub" style="font-size:11px;color:var(--muted);"></div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button id="markAllReadBtn" type="button" class="btn btn-sm btn-emerald"></button>
+            <button id="clearAlertsBtn" type="button" class="btn btn-sm"></button>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <button id="filterAllBtn" type="button" class="btn btn-sm btn-sky"></button>
+          <button id="filterUnreadBtn" type="button" class="btn btn-sm"></button>
+          <button id="filterReadBtn" type="button" class="btn btn-sm"></button>
+        </div>
+
+        <div id="alertsFeed" class="feed-list"></div>
+      </div>
+
+      <!-- Tab 3: Directory (1-30) -->
+      <div id="tab-directory" class="card hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <strong id="dirHeading" style="font-size:16px;"></strong>
+          <div id="dirSub" style="font-size:11px;color:var(--muted);"></div>
+        </div>
+
+        <div class="grid-2">
+          <input id="dirSearchInput" type="text" class="field-input" />
+          <select id="dirSortSelect" class="field-select">
+            <option id="sortNumOpt" value="num"></option>
+            <option id="sortAlphaOpt" value="alpha"></option>
+          </select>
+        </div>
+
+        <div id="directoryList" class="dir-grid"></div>
+      </div>
+
+      <!-- Tab 4: Account & Settings -->
+      <div id="tab-account" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+          <div>
+            <strong id="accHeading" style="font-size:16px;"></strong>
+            <div id="accSub" style="font-size:11px;color:var(--muted);"></div>
+          </div>
+
+          <div class="card-elev">
+            <div id="accLangLabel" class="field-label"></div>
+            <div class="lang-grid" role="group" aria-label="Account Language">
+              <button type="button" class="lang-btn" data-lang="si">සිංහල</button>
+              <button type="button" class="lang-btn" data-lang="en">English</button>
+              <button type="button" class="lang-btn" data-lang="mix">මිශ්‍ර</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label id="editOwnerLabel" for="editOwnerName" class="field-label"></label>
+              <input id="editOwnerName" type="text" class="field-input" />
+            </div>
+            <div>
+              <label id="editNickLabel" for="editNickname" class="field-label"></label>
+              <input id="editNickname" type="text" placeholder="අඹ ගහ ළඟ ගෙදර" class="field-input" />
+            </div>
+            <div>
+              <label id="editPhoneLabel" for="editOwnerPhone" class="field-label"></label>
+              <input id="editOwnerPhone" type="tel" class="field-input" />
+            </div>
+            <div class="card-elev">
+              <div id="editBurglaryQuestion" class="field-label" style="margin:0;"></div>
+              <div class="choice-pair" role="radiogroup">
+                <label class="choice-tick">
+                  <input id="editBurglaryNo" type="radio" name="editBurglaryChoice" value="no" checked />
+                  <span id="editBurglaryNoText">නැත</span>
+                </label>
+                <label class="choice-tick">
+                  <input id="editBurglaryYes" type="radio" name="editBurglaryChoice" value="yes" />
+                  <span id="editBurglaryYesText">ඔව්</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-elev">
+            <div id="editNearTitle" class="field-label"></div>
+            <div class="grid-4">
+              <select id="editNear1" class="field-select"></select>
+              <select id="editNear2" class="field-select"></select>
+              <select id="editNear3" class="field-select"></select>
+              <select id="editNear4" class="field-select"></select>
+            </div>
+          </div>
+
+          <div class="card-elev">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+              <span id="editMembersTitle" class="field-label" style="margin:0;"></span>
+              <span id="editMembersOpt" style="font-size:11px;color:var(--emerald);font-weight:700;"></span>
+            </div>
+            <div id="editMembersContainer" class="grid-2"></div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button id="saveAccountBtn" type="button" class="btn btn-emerald" style="flex:1;padding:12px;"></button>
+            <button id="unregisterBtn" type="button" class="btn btn-rose" style="padding:12px 16px;"></button>
+          </div>
+        </div>
+
+        <!-- PIN-Protected (1234) Admin Panel -->
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div>
+              <strong id="adminHeading" style="font-size:14px;color:#fcd34d;"></strong>
+              <div id="adminSub" style="font-size:11px;color:var(--muted);"></div>
+            </div>
+            <button id="adminToggleBtn" type="button" class="btn btn-sm btn-amber"></button>
+          </div>
+
+          <section id="adminDrawer" class="admin-drawer hidden">
+            <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:8px;">
+              <strong id="adminDrawerTitle" style="font-size:13px;color:#fcd34d;"></strong>
+              <button id="closeAdminBtn" type="button" class="btn btn-sm"></button>
+            </div>
+
+            <div id="adminAuthPanel" class="grid-2">
+              <input id="adminPinInput" type="password" inputmode="numeric" maxlength="12" class="field-input" />
+              <button id="adminUnlockBtn" type="button" class="btn btn-amber" style="padding:11px;"></button>
+            </div>
+
+            <div id="adminControlsPanel" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+              <div class="grid-2">
+                <div>
+                  <label id="banHouseLabel" for="banHouseSelect" class="field-label"></label>
+                  <select id="banHouseSelect" class="field-select"></select>
+                </div>
+                <div>
+                  <label id="banReasonLabel" for="banReasonInput" class="field-label"></label>
+                  <input id="banReasonInput" type="text" class="field-input" />
+                </div>
+              </div>
+
+              <button id="applyBanBtn" type="button" class="btn btn-red" style="padding:12px;"></button>
+
+              <div class="grid-2">
+                <input id="newAdminPinInput" type="password" inputmode="numeric" maxlength="12" class="field-input" />
+                <button id="saveAdminPinBtn" type="button" class="btn btn-amber" style="padding:11px;"></button>
+              </div>
+
+              <div>
+                <div id="activeBansLabel" class="field-label"></div>
+                <div id="activeBansList" style="display:flex;flex-direction:column;gap:8px;font-size:12px;"></div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Permission-Gated Call-Style Incoming SOS Overlay -->
+  <div id="callOverlay" class="call-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="callTitle">
+    <div class="call-panel">
+      <div class="call-pulse">SOS</div>
+      <div id="callBadge" style="font-size:11px;font-weight:900;letter-spacing:1px;color:#fca5a5;"></div>
+      <h2 id="callTitle" style="margin:6px 0 4px;font-size:24px;font-weight:900;color:#ffffff;"></h2>
+      <div id="callSubtitle" style="font-size:14px;font-weight:700;color:#fecdd3;"></div>
+      <div id="callMeta" style="font-size:12px;color:#cbd5e1;margin-top:6px;"></div>
+
+      <div class="grid-2" style="margin-top:20px;">
+        <button id="callMuteBtn" type="button" class="btn btn-amber" style="padding:13px;"></button>
+        <button id="callAckBtn" type="button" class="btn btn-emerald" style="padding:13px;"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4-Tab Bottom Navigation -->
+  <nav id="bottomNav" class="bottom-nav hidden" aria-label="Navigation">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-item active" data-nav="home">
+        <span id="navHomeLabel"></span>
+      </button>
+      <button type="button" class="nav-item" data-nav="notifications">
+        <span id="unreadBadge" class="unread-pill hidden">0</span>
+        <span id="navNotifLabel"></span>
+      </button>
+      <button type="button" class="nav-item" data-nav="directory">
+        <span id="navDirLabel"></span>
+      </button>
+      <button type="button" class="nav-item" data-nav="account">
+        <span id="navAccLabel"></span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+      const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+      const DEFAULT_PIN = '1234';
+
+      const KEYS = {
+        lang: 'neighbor_sos_lang_v1',
+        account: 'neighbor_sos_account_v1',
+        directory: 'neighbor_sos_directory_v1',
+        alerts: 'neighbor_sos_alerts_v1',
+        notes: 'neighbor_sos_notes_v1',
+        sound: 'neighbor_sos_sound_v1',
+        bans: 'neighbor_sos_bans_v1',
+        adminPin: 'neighbor_sos_pin_v1',
+        burglaryHistory: 'neighbor_sos_burglary_history_v1'
+      };
+
+      const I18N = {
+        si: {
+          permGrant: 'Alert Permission',
+          permGranted: 'Alerts: OK',
+          testClick: 'හඬ පරීක්ෂාව',
+          soundOn: 'හඬ: ක්‍රියාත්මක',
+          soundOff: 'හඬ: අක්‍රිය',
+          regHeading: 'ගිණුම සකස් කර ලියාපදිංචි වන්න',
+          regSub: 'එක් වරක් ලියාපදිංචි වූ පසු මෙම පිටුව අගුළු වැටේ.',
+          step1: '1. භාෂාව සහ නිවස',
+          step2: '2. සොරකම් ඉතිහාසය',
+          step3: '3. සාමාජිකයින්',
+          step4: '4. අවට නිවාස 4',
+          langLabel: 'භාෂාව තෝරන්න',
+          houseLabel: 'නිවසේ අංකය (1–30)',
+          ownerLabel: 'හිමිකරුගේ සම්පූර්ණ නම',
+          nickLabel: 'ගෙදරට කියන නම',
+          phoneLabel: 'දුරකථන අංකය',
+          nextStep: 'ඊළඟ පියවර →',
+          prevStep: '← ආපසු',
+          burglaryQ: 'මීට පෙර නිවසට හොරෙක් පැන තිබේද?',
+          noTick: 'නැත',
+          yesTick: 'ඔව්',
+          membersTitle: 'නිවසේ සාමාජිකයින් (උපරිම 6)',
+          membersOpt: 'විකල්පයි',
+          memberSlot: 'සාමාජිකයා',
+          memberNamePh: 'නම (විකල්පයි)',
+          memberPhonePh: 'දුරකථන අංකය (විකල්පයි)',
+          nearTitle: 'අවට නිවාස 4 (අගුළු දැමීම)',
+          nearLbl: 'අවට නිවස',
+          regSubmit: 'ලියාපදිංචි වී අගුළු දමන්න',
+          navHome: 'මුල් පිටුව',
+          navNotif: 'දැනුම්දීම්',
+          navDir: 'නිවාස 1–30',
+          navAcc: 'ගිණුම',
+          dial119: 'පොලිසිය',
+          dial1990: 'ගිලන් රථය',
+          dial110: 'ගිනි නිවන',
+          catHeading: 'හදිසි අවස්ථා වර්ගය',
+          catBurglary: 'හොරෙක් පැනීම',
+          catBurglarySub: 'නිවසට ඇතුළුවීම',
+          catMedical: 'හදිසි රෝගී තත්ත්වය',
+          catMedicalSub: 'කලන්තය / අසනීප',
+          catSuspicious: 'සැක සහිත පුද්ගලයෙක්',
+          catSuspiciousSub: 'වටපිට සැරිසැරීම',
+          silentSos: 'නිහඬ ඇඟවීම (ශබ්දයකින් තොරව)',
+          sosMain: 'SOS ඇඟවීම',
+          sosSub: 'නිවාස 30 ජාලයට සහ අවට නිවාස 4ට යවන්න',
+          testPing: 'සම්බන්ධතා පරීක්ෂණයක් යවන්න',
+          notesHeading: 'සටහන්',
+          notesSub: 'SOS නොවන පාර නඩත්තු සහ සාමාන්‍ය අසල්වැසි දැනුම්දීම්',
+          noteCatLabel: 'සටහන් වර්ගය',
+          noteRoad: 'පාර නඩත්තුව',
+          noteUtility: 'ජල / විදුලි වැඩ',
+          noteGeneral: 'සාමාන්‍ය දැනුම්දීම',
+          noteAuthorLabel: 'පළ කරන්නේ',
+          noteTextLabel: 'විස්තරය',
+          noteTextPh: 'උදා: හෙට උදේ 9 සිට පාරේ වැඩ...',
+          publishNote: 'සටහන පළ කරන්න',
+          noNotes: 'තවම සටහන් පළ කර නැත.',
+          deleteBtn: 'මකන්න',
+          notifHeading: 'SOS දැනුම්දීම්',
+          notifSub: 'අලුත් සහ පැරණි ඇඟවීම්',
+          markAllRead: 'සියල්ල කියවූ ලෙස සලකන්න',
+          clearHistory: 'ඉතිහාසය මකන්න',
+          filterAll: 'සියල්ල',
+          filterUnread: 'අලුත් ඒවා',
+          filterRead: 'පැරණි ඒවා',
+          noAlerts: 'දැනුම්දීම් නොමැත.',
+          dirHeading: 'නිවාස නාමාවලිය (1–30)',
+          dirSub: 'හිමිකරු, ගෙදරට කියන නම සහ අවට නිවාස 4',
+          dirSearchPh: 'නම, අංකය හෝ ගෙදරට කියන නම සොයන්න...',
+          sortNum: 'අංකය අනුව (1 → 30)',
+          sortAlpha: 'අකාරාදී පිළිවෙලට',
+          accHeading: 'ගිණුම සහ සැකසුම්',
+          accSub: 'විස්තර, සාමාජිකයින් සහ භාෂාව වෙනස් කරන්න',
+          saveAcc: 'වෙනස්කම් සුරකින්න',
+          unregister: 'ගිණුම ඉවත් කරන්න',
+          unregisterConfirm: 'තහවුරු කිරීමට නැවත ඔබන්න',
+          adminHeading: 'පාලක පැනලය (PIN: 1234)',
+          adminSub: 'දින 7ක තහනම් කිරීම්',
+          openBtn: 'විවෘත කරන්න',
+          closeBtn: 'වසන්න',
+          pinPh: 'මුරපදය (1234)',
+          unlockBtn: 'ඇතුළු වන්න',
+          banHouseLabel: 'නිවසේ අංකය',
+          banReasonLabel: 'හේතුව',
+          banReasonDef: 'ව්‍යාජ SOS ඇඟවීම',
+          applyBan: 'දින 7කට තහනම් කරන්න',
+          newPinPh: 'නව මුරපදය',
+          savePin: 'මුරපදය සුරකින්න',
+          activeBans: 'ක්‍රියාත්මක තහනම් කිරීම්',
+          noBans: 'තහනම් කිරීම් නොමැත.',
+          liftBan: 'තහනම ඉවත් කරන්න',
+          banTitle: 'මෙම නිවස දින 7කට තහනම් කර ඇත',
+          banRule: 'සටහන් (Notes) කියවීමට පමණි • SOS, 119 ඇමතුම්, සටහන් පළ කිරීම සහ සැකසුම් අවහිර කර ඇත.',
+          repeatBadge: 'පුනරාවර්තී සොරකම් (දින 7)',
+          priorBadge: 'පෙර සොරකම් ඉතිහාසය',
+          housePrefix: 'නිවස',
+          nearbyPrefix: 'අවට නිවාස 4',
+          yourHouse: '(ඔබේ නිවස)',
+          registered: 'ලියාපදිංචියි',
+          unregistered: 'ලියාපදිංචි වී නැත',
+          bannedTag: 'තහනම් (දින 7)',
+          callBadge: 'හදිසි SOS ඇමතුම',
+          callMute: 'හඬ නවත්වන්න',
+          callAck: 'තහවුරු කරන්න'
+        },
+        en: {
+          permGrant: 'Alert Permission',
+          permGranted: 'Alerts: OK',
+          testClick: 'Test Sound',
+          soundOn: 'Sound: ON',
+          soundOff: 'Sound: OFF',
+          regHeading: 'Create & Lock Account',
+          regSub: 'One-time registration locks this wizard until reset.',
+          step1: '1. Language & House',
+          step2: '2. Burglary History',
+          step3: '3. Members',
+          step4: '4. Nearby 4 Lock',
+          langLabel: 'Select Language',
+          houseLabel: 'House Number (1–30)',
+          ownerLabel: 'Owner Full Name',
+          nickLabel: 'ගෙදරට කියන නම',
+          phoneLabel: 'Phone Number',
+          nextStep: 'Next Step →',
+          prevStep: '← Back',
+          burglaryQ: 'Has a burglar entered the house before?',
+          noTick: 'නැත (No)',
+          yesTick: 'ඔව් (Yes)',
+          membersTitle: 'Household Members (Up to 6)',
+          membersOpt: 'Optional',
+          memberSlot: 'Member',
+          memberNamePh: 'Name (optional)',
+          memberPhonePh: 'Phone (optional)',
+          nearTitle: 'Nearby 4 Houses (Locked on Save)',
+          nearLbl: 'Nearby House',
+          regSubmit: 'Register & Lock Account',
+          navHome: 'Home',
+          navNotif: 'Notifications',
+          navDir: 'Directory 1–30',
+          navAcc: 'Account',
+          dial119: 'Police',
+          dial1990: 'Ambulance',
+          dial110: 'Fire',
+          catHeading: 'Emergency Category',
+          catBurglary: 'Burglary',
+          catBurglarySub: 'Break-in alert',
+          catMedical: 'Medical SOS',
+          catMedicalSub: 'Health emergency',
+          catSuspicious: 'Suspicious Person',
+          catSuspiciousSub: 'Around the lane',
+          silentSos: 'Silent alert (no sound)',
+          sosMain: 'SOS ALERT',
+          sosSub: 'Dispatch to 30-house network & Nearby 4',
+          testPing: 'Send Connection Test',
+          notesHeading: 'Notes (සටහන්)',
+          notesSub: 'Non-SOS road maintenance & general updates',
+          noteCatLabel: 'Note Category',
+          noteRoad: 'Road Maintenance',
+          noteUtility: 'Water / Power Work',
+          noteGeneral: 'General Notice',
+          noteAuthorLabel: 'Posted By',
+          noteTextLabel: 'Message',
+          noteTextPh: 'e.g. Road work tomorrow at 9 AM...',
+          publishNote: 'Post Note',
+          noNotes: 'No notes posted yet.',
+          deleteBtn: 'Delete',
+          notifHeading: 'SOS Notifications',
+          notifSub: 'Unread & history feed',
+          markAllRead: 'Mark All Read',
+          clearHistory: 'Clear History',
+          filterAll: 'All',
+          filterUnread: 'Unread',
+          filterRead: 'History',
+          noAlerts: 'No alerts yet.',
+          dirHeading: 'Directory (1–30)',
+          dirSub: 'Owner, nickname & Nearby 4 Houses',
+          dirSearchPh: 'Search house #, owner, or nickname...',
+          sortNum: 'By Number (1 → 30)',
+          sortAlpha: 'Alphabetical (A → Z)',
+          accHeading: 'Account & Settings',
+          accSub: 'Edit profile, members, burglary tick & language',
+          saveAcc: 'Save Changes',
+          unregister: 'Unregister',
+          unregisterConfirm: 'Click Again to Confirm',
+          adminHeading: 'Admin Panel (PIN: 1234)',
+          adminSub: '7-day ban controls',
+          openBtn: 'Open',
+          closeBtn: 'Close',
+          pinPh: 'PIN (1234)',
+          unlockBtn: 'Unlock',
+          banHouseLabel: 'House Number',
+          banReasonLabel: 'Reason',
+          banReasonDef: 'False SOS alert',
+          applyBan: 'Ban for 7 Days',
+          newPinPh: 'New PIN',
+          savePin: 'Save PIN',
+          activeBans: 'Active Bans',
+          noBans: 'No active bans.',
+          liftBan: 'Lift Ban',
+          banTitle: 'This house is blocked for 7 days',
+          banRule: 'Notes-only mode • SOS, 119 calls, posting notes, and account edits are disabled.',
+          repeatBadge: 'Repeat Burglary (7d Red)',
+          priorBadge: 'Prior Burglary History',
+          housePrefix: 'House',
+          nearbyPrefix: 'Nearby 4',
+          yourHouse: '(Your House)',
+          registered: 'Registered',
+          unregistered: 'Unregistered',
+          bannedTag: 'Banned (7d)',
+          callBadge: 'INCOMING SOS CALL',
+          callMute: 'Mute Siren',
+          callAck: 'Acknowledge'
+        },
+        mix: {
+          permGrant: 'Alert Perm',
+          permGranted: 'Alerts: OK',
+          testClick: 'Sound Test (හඬ)',
+          soundOn: 'Sound: ON (හඬ)',
+          soundOff: 'Sound: OFF (හඬ)',
+          regHeading: 'Register & Lock Account (ලියාපදිංචි වීම)',
+          regSub: 'One-time setup locks this wizard until reset.',
+          step1: '1. Language & House',
+          step2: '2. Burglary History',
+          step3: '3. Members',
+          step4: '4. Nearby 4 Lock',
+          langLabel: 'Language / භාෂාව',
+          houseLabel: 'House # (නිවසේ අංකය 1–30)',
+          ownerLabel: 'Owner Name (හිමිකරුගේ නම)',
+          nickLabel: 'ගෙදරට කියන නම (Nickname)',
+          phoneLabel: 'Phone (දුරකථන අංකය)',
+          nextStep: 'Next (ඊළඟ) →',
+          prevStep: '← Back (ආපසු)',
+          burglaryQ: 'මීට පෙර නිවසට හොරෙක් පැන තිබේද? (Past Burglary)',
+          noTick: 'නැත (No)',
+          yesTick: 'ඔව් (Yes)',
+          membersTitle: 'Household Members (සාමාජිකයින් — Max 6)',
+          membersOpt: 'Optional',
+          memberSlot: 'Member',
+          memberNamePh: 'Name (optional)',
+          memberPhonePh: 'Phone (optional)',
+          nearTitle: 'Nearby 4 Houses Lock (අවට නිවාස 4)',
+          nearLbl: 'Nearby',
+          regSubmit: 'Register & Lock (ලියාපදිංචි වන්න)',
+          navHome: 'Home (SOS)',
+          navNotif: 'Alerts',
+          navDir: 'Directory 1–30',
+          navAcc: 'Account',
+          dial119: 'Police (119)',
+          dial1990: 'Ambulance',
+          dial110: 'Fire (110)',
+          catHeading: 'SOS Category (වර්ගය)',
+          catBurglary: 'හොරෙක් පැනීම (Burglary)',
+          catBurglarySub: 'Break-in alert',
+          catMedical: 'Medical SOS (රෝගී)',
+          catMedicalSub: 'Health emergency',
+          catSuspicious: 'Suspicious (සැක සහිත)',
+          catSuspiciousSub: 'Around the lane',
+          silentSos: 'Silent SOS (නිහඬ ඇඟවීම)',
+          sosMain: 'SOS ALERT',
+          sosSub: 'Send to 30-house network & Nearby 4',
+          testPing: 'Connection Test (පරීක්ෂාව)',
+          notesHeading: 'සටහන් (Notes)',
+          notesSub: 'Non-SOS road maintenance & updates',
+          noteCatLabel: 'Category',
+          noteRoad: 'Road Maintenance (පාර)',
+          noteUtility: 'Water / Power (ජල/විදුලි)',
+          noteGeneral: 'General (සාමාන්‍ය)',
+          noteAuthorLabel: 'Author',
+          noteTextLabel: 'Message (විස්තරය)',
+          noteTextPh: 'e.g. Road work tomorrow at 9 AM...',
+          publishNote: 'Post Note (පළ කරන්න)',
+          noNotes: 'No notes yet (සටහන් නැත).',
+          deleteBtn: 'Delete',
+          notifHeading: 'SOS Notifications',
+          notifSub: 'Unread & History',
+          markAllRead: 'Mark All Read',
+          clearHistory: 'Clear',
+          filterAll: 'All',
+          filterUnread: 'Unread',
+          filterRead: 'History',
+          noAlerts: 'No alerts yet.',
+          dirHeading: 'Directory (නිවාස 1–30)',
+          dirSub: 'Owner, ගෙදරට කියන නම & Nearby 4',
+          dirSearchPh: 'Search #, name, or nickname...',
+          sortNum: 'Number (1 → 30)',
+          sortAlpha: 'A → Z (අකාරාදී)',
+          accHeading: 'Account & Settings',
+          accSub: 'Profile, members, burglary tick & language',
+          saveAcc: 'Save Changes',
+          unregister: 'Unregister',
+          unregisterConfirm: 'Click Again to Confirm',
+          adminHeading: 'Admin Panel (PIN: 1234)',
+          adminSub: '7-day ban moderation',
+          openBtn: 'Open',
+          closeBtn: 'Close',
+          pinPh: 'PIN (1234)',
+          unlockBtn: 'Unlock',
+          banHouseLabel: 'House #',
+          banReasonLabel: 'Reason',
+          banReasonDef: 'False SOS alert',
+          applyBan: '7-Day Ban',
+          newPinPh: 'New PIN',
+          savePin: 'Save PIN',
+          activeBans: 'Active 7-Day Bans',
+          noBans: 'No active bans.',
+          liftBan: 'Lift Ban',
+          banTitle: 'Blocked for 7 days (තහනම්)',
+          banRule: 'Notes-only view • SOS, 119 calls, posting notes & account edits are blocked.',
+          repeatBadge: 'Repeat Burglary (7d Red)',
+          priorBadge: 'Prior Burglary',
+          housePrefix: 'House',
+          nearbyPrefix: 'Nearby 4',
+          yourHouse: '(You)',
+          registered: 'Active',
+          unregistered: 'Open',
+          bannedTag: 'Banned (7d)',
+          callBadge: 'INCOMING SOS CALL',
+          callMute: 'Mute Siren',
+          callAck: 'Acknowledge'
+        }
+      };
+
+      const mem = new Map();
+      function readStore(k, fallback) {
+        try {
+          const raw = window.localStorage.getItem(k);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (_) {
+          return mem.has(k) ? mem.get(k) : fallback;
+        }
+      }
+      function writeStore(k, v) {
+        mem.set(k, v);
+        try { window.localStorage.setItem(k, JSON.stringify(v)); } catch (_) {}
+      }
+      function removeStore(k) {
+        mem.delete(k);
+        try { window.localStorage.removeItem(k); } catch (_) {}
+      }
+
+      let channel = null;
+      try {
+        if ('BroadcastChannel' in window) {
+          channel = new BroadcastChannel('neighbor_sos_channel_v1');
+        }
+      } catch (_) {}
+
+      // Web Audio API feedback & permission-gated call-style siren
+      let audioCtx = null;
+      let noiseBuf = null;
+      let soundOn = true;
+      let sirenTimer = null;
+      let activeOverlayAlertId = null;
+
+      function ensureAudio() {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+          return audioCtx;
+        } catch (_) { return null; }
+      }
+
+      function getNoise(ctx) {
+        if (noiseBuf && noiseBuf.sampleRate === ctx.sampleRate) return noiseBuf;
+        const buf = ctx.createBuffer(1, Math.max(1, Math.floor(ctx.sampleRate * 0.02)), ctx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+        noiseBuf = buf;
+        return buf;
+      }
+
+      function playClick(force = false) {
+        if (!soundOn && !force) return;
+        try {
+          const ctx = ensureAudio();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const jitter = (Math.random() - 0.5) * 0.14;
+          const src = ctx.createBufferSource();
+          src.buffer = getNoise(ctx);
+          const hp = ctx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.setValueAtTime(2200 * (1 + jitter * 0.5), now);
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(4300 * (1 + jitter), now);
+          bp.Q.setValueAtTime(2.6, now);
+          const ng = ctx.createGain();
+          ng.gain.setValueAtTime(0.0001, now);
+          ng.gain.linearRampToValueAtTime(0.32, now + 0.0008);
+          ng.gain.exponentialRampToValueAtTime(0.001, now + 0.0045);
+          src.connect(hp); hp.connect(bp); bp.connect(ng); ng.connect(ctx.destination);
+          src.start(now); src.stop(now + 0.008);
+
+          const osc = ctx.createOscillator();
+          const og = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(2500 * (1 + jitter * 0.3), now);
+          osc.frequency.exponentialRampToValueAtTime(460, now + 0.01);
+          og.gain.setValueAtTime(0.0001, now);
+          og.gain.linearRampToValueAtTime(0.2, now + 0.0011);
+          og.gain.exponentialRampToValueAtTime(0.0008, now + 0.013);
+          osc.connect(og); og.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.016);
+        } catch (_) {}
+      }
+
+      function hasAlertPermission() {
+        return typeof Notification !== 'undefined' && Notification.permission === 'granted';
+      }
+
+      function playSirenPulse() {
+        if (!soundOn || !hasAlertPermission()) return;
+        try {
+          const ctx = ensureAudio();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(640, now);
+          osc.frequency.linearRampToValueAtTime(1060, now + 0.25);
+          osc.frequency.linearRampToValueAtTime(640, now + 0.5);
+          g.gain.setValueAtTime(0.14, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.56);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.6);
+          if (navigator.vibrate) navigator.vibrate([320, 140, 320]);
+        } catch (_) {}
+      }
+
+      function stopSiren() {
+        if (sirenTimer) {
+          clearInterval(sirenTimer);
+          sirenTimer = null;
+        }
+        try { if (navigator.vibrate) navigator.vibrate(0); } catch (_) {}
+      }
+
+      function triggerIncomingCallOverlay(payload) {
+        if (!payload || payload.isPing) return;
+        const L = t();
+        activeOverlayAlertId = payload.id;
+        document.getElementById('callBadge').textContent = L.callBadge;
+        document.getElementById('callTitle').textContent = `#${payload.houseNumber} • ${payload.nickname}`;
+        const catText = payload.categoryKey === 'burglary' ? L.catBurglary : (payload.categoryKey === 'medical' ? L.catMedical : L.catSuspicious);
+        document.getElementById('callSubtitle').textContent = catText;
+        document.getElementById('callMeta').textContent = payload.ownerName || '';
+        document.getElementById('callOverlay').classList.remove('hidden');
+
+        if (hasAlertPermission()) {
+          try {
+            new Notification(`Neighbor SOS — #${payload.houseNumber}`, {
+              body: `${payload.nickname} • ${catText}`
+            });
+          } catch (_) {}
+          if (!payload.silent) {
+            stopSiren();
+            playSirenPulse();
+            sirenTimer = setInterval(playSirenPulse, 1300);
+          }
+        }
+      }
+
+      document.getElementById('callMuteBtn').addEventListener('click', () => stopSiren());
+      document.getElementById('callAckBtn').addEventListener('click', () => {
+        stopSiren();
+        if (activeOverlayAlertId) {
+          const cur = readStore(KEYS.alerts, []).map((x) => (x.id === activeOverlayAlertId ? { ...x, read: true } : x));
+          writeStore(KEYS.alerts, cur);
+          activeOverlayAlertId = null;
+          renderAlerts();
+        }
+        document.getElementById('callOverlay').classList.add('hidden');
+      });
+
+      function isTapTarget(el) {
+        return Boolean(el && el.closest && el.closest('button, a[href], .nav-item, .cat-card, label'));
+      }
+      document.addEventListener('pointerdown', (e) => {
+        ensureAudio();
+        if (isTapTarget(e.target)) playClick(false);
+      }, { capture: true, passive: true });
+
+      let currentLang = 'mix';
+      function t() { return I18N[currentLang] || I18N.mix; }
+
+      const bannerEl = document.getElementById('statusBanner');
+      function showBanner(msg, kind = 'info') {
+        bannerEl.className = `banner banner-${kind}`;
+        bannerEl.textContent = msg;
+        bannerEl.classList.remove('hidden');
+      }
+
+      function buildMemberInputs(containerId, prefix) {
+        const box = document.getElementById(containerId);
+        box.innerHTML = '';
+        for (let i = 1; i <= 6; i++) {
+          const wrap = document.createElement('div');
+          wrap.className = 'card-elev';
+          wrap.style.display = 'flex';
+          wrap.style.flexDirection = 'column';
+          wrap.style.gap = '6px';
+          wrap.innerHTML = `
+            <div class="mem-slot-lbl" data-slot="${i}" style="font-size:11px;color:var(--muted);font-weight:700;"></div>
+            <input id="${prefix}Name${i}" type="text" class="field-input mem-name-inp" />
+            <input id="${prefix}Phone${i}" type="tel" class="field-input mem-phone-inp" />
+          `;
+          box.appendChild(wrap);
+        }
+      }
+      buildMemberInputs('regMembersContainer', 'regMem');
+      buildMemberInputs('editMembersContainer', 'editMem');
+
+      const nearSelectIds = ['regNear1', 'regNear2', 'regNear3', 'regNear4', 'editNear1', 'editNear2', 'editNear3', 'editNear4'];
+      const allSelectIds = ['houseNumber', 'banHouseSelect', ...nearSelectIds];
+      allSelectIds.forEach((id, idx) => {
+        const sel = document.getElementById(id);
+        for (let i = 1; i <= 30; i++) {
+          const opt = document.createElement('option');
+          opt.value = String(i);
+          opt.textContent = `#${i}`;
+          sel.appendChild(opt);
+        }
+        if (id.endsWith('Near1')) sel.value = '2';
+        if (id.endsWith('Near2')) sel.value = '3';
+        if (id.endsWith('Near3')) sel.value = '4';
+        if (id.endsWith('Near4')) sel.value = '5';
+        if (idx === 0) sel.value = '1';
+      });
+
+      function syncPermBtn() {
+        const L = t();
+        const btn = document.getElementById('permBtn');
+        if (hasAlertPermission()) {
+          btn.textContent = L.permGranted;
+          btn.className = 'btn btn-sm btn-emerald';
+        } else {
+          btn.textContent = L.permGrant;
+          btn.className = 'btn btn-sm btn-sky';
+        }
+      }
+
+      document.getElementById('permBtn').addEventListener('click', async () => {
+        if (typeof Notification === 'undefined') {
+          showBanner('Notifications not supported in this browser.', 'warn');
+          return;
+        }
+        const res = await Notification.requestPermission();
+        syncPermBtn();
+        showBanner(`Notification permission: ${res}`, res === 'granted' ? 'ok' : 'warn');
+      });
+
+      let currentAccount = null;
+      let adminUnlocked = false;
+      let unregConfirm = false;
+
+      function applyLanguage(lang, broadcast = true) {
+        currentLang = ['si', 'en', 'mix'].includes(lang) ? lang : 'mix';
+        writeStore(KEYS.lang, currentLang);
+        document.documentElement.lang = currentLang === 'en' ? 'en' : 'si';
+
+        document.querySelectorAll('.lang-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.lang === currentLang);
+        });
+
+        const L = t();
+        syncPermBtn();
+        document.getElementById('testClickBtn').textContent = L.testClick;
+        syncSoundBtn();
+
+        document.getElementById('regHeading').textContent = L.regHeading;
+        document.getElementById('regSubtext').textContent = L.regSub;
+        document.getElementById('stepPill1').textContent = L.step1;
+        document.getElementById('stepPill2').textContent = L.step2;
+        document.getElementById('stepPill3').textContent = L.step3;
+        document.getElementById('stepPill4').textContent = L.step4;
+
+        document.getElementById('regLangLabel').textContent = L.langLabel;
+        document.getElementById('regHouseLabel').textContent = L.houseLabel;
+        document.getElementById('regOwnerLabel').textContent = L.ownerLabel;
+        document.getElementById('regNickLabel').textContent = L.nickLabel;
+        document.getElementById('houseNickname').placeholder = 'අඹ ගහ ළඟ ගෙදර';
+        document.getElementById('editNickname').placeholder = 'අඹ ගහ ළඟ ගෙදර';
+        document.getElementById('regPhoneLabel').textContent = L.phoneLabel;
+        document.getElementById('nextStep1Btn').textContent = L.nextStep;
+        document.getElementById('prevStep2Btn').textContent = L.prevStep;
+        document.getElementById('nextStep2Btn').textContent = L.nextStep;
+        document.getElementById('regBurglaryQuestion').textContent = L.burglaryQ;
+        document.getElementById('regBurglaryNoText').textContent = L.noTick;
+        document.getElementById('regBurglaryYesText').textContent = L.yesTick;
+        document.getElementById('prevStep3Btn').textContent = L.prevStep;
+        document.getElementById('nextStep3Btn').textContent = L.nextStep;
+        document.getElementById('regMembersTitle').textContent = L.membersTitle;
+        document.getElementById('regMembersOpt').textContent = L.membersOpt;
+        document.getElementById('prevStep4Btn').textContent = L.prevStep;
+        document.getElementById('regNearTitle').textContent = L.nearTitle;
+        for (let i = 1; i <= 4; i++) document.getElementById(`regNearLbl${i}`).textContent = `${L.nearLbl} ${i}`;
+        document.getElementById('registerSubmitBtn').textContent = L.regSubmit;
+
+        document.querySelectorAll('.mem-slot-lbl').forEach((el) => { el.textContent = `${L.memberSlot} ${el.dataset.slot}`; });
+        document.querySelectorAll('.mem-name-inp').forEach((inp) => { inp.placeholder = L.memberNamePh; });
+        document.querySelectorAll('.mem-phone-inp').forEach((inp) => { inp.placeholder = L.memberPhonePh; });
+
+        document.getElementById('navHomeLabel').textContent = L.navHome;
+        document.getElementById('navNotifLabel').textContent = L.navNotif;
+        document.getElementById('navDirLabel').textContent = L.navDir;
+        document.getElementById('navAccLabel').textContent = L.navAcc;
+
+        document.getElementById('dial119Label').textContent = L.dial119;
+        document.getElementById('dial1990Label').textContent = L.dial1990;
+        document.getElementById('dial110Label').textContent = L.dial110;
+
+        document.getElementById('catHeading').textContent = L.catHeading;
+        document.getElementById('catBurglaryTitle').textContent = L.catBurglary;
+        document.getElementById('catBurglarySub').textContent = L.catBurglarySub;
+        document.getElementById('catMedicalTitle').textContent = L.catMedical;
+        document.getElementById('catMedicalSub').textContent = L.catMedicalSub;
+        document.getElementById('catSuspiciousTitle').textContent = L.catSuspicious;
+        document.getElementById('catSuspiciousSub').textContent = L.catSuspiciousSub;
+        document.getElementById('silentSosLabel').textContent = L.silentSos;
+        document.getElementById('sosBtnMain').textContent = L.sosMain;
+        document.getElementById('sosBtnSub').textContent = L.sosSub;
+        document.getElementById('testPingBtn').textContent = L.testPing;
+        syncCategoryBadge();
+
+        document.getElementById('notesHeading').textContent = L.notesHeading;
+        document.getElementById('notesSub').textContent = L.notesSub;
+        document.getElementById('noteCatLabel').textContent = L.noteCatLabel;
+        const noteSel = document.getElementById('noteCategorySelect');
+        noteSel.options[0].textContent = L.noteRoad;
+        noteSel.options[1].textContent = L.noteUtility;
+        noteSel.options[2].textContent = L.noteGeneral;
+        document.getElementById('noteAuthorLabel').textContent = L.noteAuthorLabel;
+        document.getElementById('noteTextLabel').textContent = L.noteTextLabel;
+        document.getElementById('noteTextInput').placeholder = L.noteTextPh;
+        document.getElementById('publishNoteBtn').textContent = L.publishNote;
+
+        document.getElementById('notifHeading').textContent = L.notifHeading;
+        document.getElementById('notifSub').textContent = L.notifSub;
+        document.getElementById('markAllReadBtn').textContent = L.markAllRead;
+        document.getElementById('clearAlertsBtn').textContent = L.clearHistory;
+        document.getElementById('filterAllBtn').textContent = L.filterAll;
+        document.getElementById('filterUnreadBtn').textContent = L.filterUnread;
+        document.getElementById('filterReadBtn').textContent = L.filterRead;
+
+        document.getElementById('dirHeading').textContent = L.dirHeading;
+        document.getElementById('dirSub').textContent = L.dirSub;
+        document.getElementById('dirSearchInput').placeholder = L.dirSearchPh;
+        document.getElementById('sortNumOpt').textContent = L.sortNum;
+        document.getElementById('sortAlphaOpt').textContent = L.sortAlpha;
+
+        document.getElementById('accHeading').textContent = L.accHeading;
+        document.getElementById('accSub').textContent = L.accSub;
+        document.getElementById('accLangLabel').textContent = L.langLabel;
+        document.getElementById('editOwnerLabel').textContent = L.ownerLabel;
+        document.getElementById('editNickLabel').textContent = L.nickLabel;
+        document.getElementById('editPhoneLabel').textContent = L.phoneLabel;
+        document.getElementById('editBurglaryQuestion').textContent = L.burglaryQ;
+        document.getElementById('editBurglaryNoText').textContent = L.noTick;
+        document.getElementById('editBurglaryYesText').textContent = L.yesTick;
+        document.getElementById('editNearTitle').textContent = L.nearTitle;
+        document.getElementById('editMembersTitle').textContent = L.membersTitle;
+        document.getElementById('editMembersOpt').textContent = L.membersOpt;
+        document.getElementById('saveAccountBtn').textContent = L.saveAcc;
+        document.getElementById('unregisterBtn').textContent = unregConfirm ? L.unregisterConfirm : L.unregister;
+
+        document.getElementById('adminHeading').textContent = L.adminHeading;
+        document.getElementById('adminSub').textContent = L.adminSub;
+        const drawerOpen = !document.getElementById('adminDrawer').classList.contains('hidden');
+        document.getElementById('adminToggleBtn').textContent = drawerOpen ? L.closeBtn : L.openBtn;
+        document.getElementById('adminDrawerTitle').textContent = L.adminHeading;
+        document.getElementById('closeAdminBtn').textContent = L.closeBtn;
+        document.getElementById('adminPinInput').placeholder = L.pinPh;
+        document.getElementById('adminUnlockBtn').textContent = L.unlockBtn;
+        document.getElementById('banHouseLabel').textContent = L.banHouseLabel;
+        document.getElementById('banReasonLabel').textContent = L.banReasonLabel;
+        if (!document.getElementById('banReasonInput').value) document.getElementById('banReasonInput').value = L.banReasonDef;
+        document.getElementById('applyBanBtn').textContent = L.applyBan;
+        document.getElementById('newAdminPinInput').placeholder = L.newPinPh;
+        document.getElementById('saveAdminPinBtn').textContent = L.savePin;
+        document.getElementById('activeBansLabel').textContent = L.activeBans;
+        document.getElementById('userBanTitle').textContent = L.banTitle;
+        document.getElementById('userBanRule').textContent = L.banRule;
+        document.getElementById('callMuteBtn').textContent = L.callMute;
+        document.getElementById('callAckBtn').textContent = L.callAck;
+
+        if (broadcast && channel) channel.postMessage({ kind: 'LANG_SYNC', lang: currentLang });
+        applyScreenState();
+        renderAlerts();
+        renderNotes();
+        syncBanUI();
+      }
+
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        btn.addEventListener('click', () => applyLanguage(btn.dataset.lang, true));
+      });
+
+      // Registration wizard steps
+      let regStep = 1;
+      function goRegStep(step) {
+        regStep = Math.max(1, Math.min(4, step));
+        for (let i = 1; i <= 4; i++) {
+          document.getElementById(`regStep${i}`).classList.toggle('hidden', i !== regStep);
+          const p = document.getElementById(`stepPill${i}`);
+          p.classList.toggle('active', i === regStep);
+          p.classList.toggle('done', i < regStep);
+        }
+      }
+      document.getElementById('nextStep1Btn').addEventListener('click', () => {
+        const n = document.getElementById('ownerName').value.trim();
+        const nick = document.getElementById('houseNickname').value.trim();
+        const ph = document.getElementById('ownerPhone').value.trim();
+        if (!n || !nick || !ph) { showBanner('Owner name, nickname (අඹ ගහ ළඟ ගෙදර) & phone required.', 'warn'); return; }
+        goRegStep(2);
+      });
+      document.getElementById('prevStep2Btn').addEventListener('click', () => goRegStep(1));
+      document.getElementById('nextStep2Btn').addEventListener('click', () => goRegStep(3));
+      document.getElementById('prevStep3Btn').addEventListener('click', () => goRegStep(2));
+      document.getElementById('nextStep3Btn').addEventListener('click', () => goRegStep(4));
+      document.getElementById('prevStep4Btn').addEventListener('click', () => goRegStep(3));
+
+      function getPin() {
+        const p = readStore(KEYS.adminPin, DEFAULT_PIN);
+        return typeof p === 'string' && p.trim() ? p.trim() : DEFAULT_PIN;
+      }
+
+      function pruneBans() {
+        const now = Date.now();
+        const raw = readStore(KEYS.bans, {});
+        const active = {};
+        let changed = false;
+        Object.keys(raw || {}).forEach((k) => {
+          const item = raw[k];
+          if (item && Number(item.expiresAt) > now) active[k] = item;
+          else changed = true;
+        });
+        if (changed) writeStore(KEYS.bans, active);
+        return active;
+      }
+
+      function getBan(houseNum) { return pruneBans()[String(houseNum)] || null; }
+
+      function pruneBurglaryHistory() {
+        const now = Date.now();
+        const raw = readStore(KEYS.burglaryHistory, {});
+        const cleaned = {};
+        Object.keys(raw || {}).forEach((key) => {
+          const entry = raw[key] || {};
+          const recentEvents = Array.isArray(entry.events) ? entry.events.filter((ts) => now - Number(ts) <= THIRTY_DAYS_MS) : [];
+          const flaggedAt = entry.flaggedAt && (now - Number(entry.flaggedAt) <= THIRTY_DAYS_MS) ? Number(entry.flaggedAt) : null;
+          if (entry.flagged || recentEvents.length || flaggedAt) cleaned[key] = { flagged: Boolean(entry.flagged), flaggedAt, events: recentEvents };
+        });
+        return cleaned;
+      }
+
+      function setHouseBurglaryFlag(houseNum, hasPrior) {
+        const key = String(houseNum);
+        const hist = pruneBurglaryHistory();
+        const prev = hist[key] || { flagged: false, flaggedAt: null, events: [] };
+        if (hasPrior) hist[key] = { flagged: true, flaggedAt: prev.flaggedAt || Date.now(), events: prev.events || [] };
+        else { hist[key] = { flagged: false, flaggedAt: null, events: prev.events || [] }; if (!hist[key].events.length) delete hist[key]; }
+        writeStore(KEYS.burglaryHistory, hist);
+      }
+
+      function recordBurglaryEvent(houseNum, tsMs) {
+        const key = String(houseNum);
+        const hist = pruneBurglaryHistory();
+        const prev = hist[key] || { flagged: false, flaggedAt: null, events: [] };
+        const events = (prev.events || []).concat([Number(tsMs) || Date.now()]).filter((t) => Date.now() - t <= THIRTY_DAYS_MS);
+        hist[key] = { flagged: prev.flagged, flaggedAt: prev.flaggedAt, events };
+        writeStore(KEYS.burglaryHistory, hist);
+      }
+
+      function hasPriorBurglaryInMonth(houseNum, beforeTsMs) {
+        const hist = pruneBurglaryHistory();
+        const entry = hist[String(houseNum)];
+        if (!entry) return false;
+        const now = Date.now();
+        const flagActive = Boolean(entry.flagged) && (!entry.flaggedAt || now - Number(entry.flaggedAt) <= THIRTY_DAYS_MS);
+        const eventInMonth = (entry.events || []).some((ts) => {
+          const t = Number(ts);
+          return (now - t <= THIRTY_DAYS_MS) && (typeof beforeTsMs !== 'number' || t < beforeTsMs);
+        });
+        return flagActive || eventInMonth;
+      }
+
+      function isAlertRepeatBurglaryActive(alertObj) {
+        if (!alertObj || alertObj.categoryKey !== 'burglary') return false;
+        const createdAt = new Date(alertObj.timestamp).getTime();
+        return !Number.isNaN(createdAt) && ((Date.now() - createdAt) <= SEVEN_DAYS_MS) && Boolean(alertObj.repeatBurglaryHighlight);
+      }
+
+      function getActiveRepeatBurglaryHouseSet() {
+        const set = new Set();
+        readStore(KEYS.alerts, []).forEach((a) => { if (isAlertRepeatBurglaryActive(a)) set.add(Number(a.houseNumber)); });
+        return set;
+      }
+
+      function fmtLeft(expiresAt) {
+        const diff = Math.max(0, Number(expiresAt) - Date.now());
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        return `${d}d ${h}h ${m}m`;
+      }
+
+      // Strict 7-day Notes-only enforcement
+      function syncBanUI() {
+        const L = t();
+        const bans = pruneBans();
+        const uBanner = document.getElementById('userBanBanner');
+        const uDetail = document.getElementById('userBanDetail');
+        const mine = currentAccount ? bans[String(currentAccount.houseNumber)] || null : null;
+        const isBlocked = Boolean(mine);
+
+        if (isBlocked) {
+          uBanner.classList.remove('hidden');
+          uDetail.textContent = `#${currentAccount.houseNumber} • ${mine.reason || L.banReasonDef} • ${fmtLeft(mine.expiresAt)}`;
+        } else {
+          uBanner.classList.add('hidden');
+        }
+
+        // Disable SOS, 119/1990/110 calls, posting notes, and account edits
+        ['sosDispatchBtn', 'testPingBtn', 'publishNoteBtn', 'saveAccountBtn', 'unregisterBtn'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.disabled = isBlocked;
+        });
+        ['dial119Link', 'dial1990Link', 'dial110Link'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle('is-blocked', isBlocked);
+        });
+        document.getElementById('sosComposerCard').classList.toggle('hidden', isBlocked);
+        document.getElementById('noteForm').classList.toggle('hidden', isBlocked);
+
+        const listEl = document.getElementById('activeBansList');
+        const keys = Object.keys(bans).sort((a, b) => Number(a) - Number(b));
+        if (!keys.length) {
+          listEl.innerHTML = `<span style="color:var(--muted);">${L.noBans}</span>`;
+          return;
+        }
+        listEl.innerHTML = '';
+        keys.forEach((k) => {
+          const b = bans[k];
+          const row = document.createElement('div');
+          row.className = 'card-elev';
+          row.style.display = 'flex';
+          row.style.alignItems = 'center';
+          row.style.justifyContent = 'space-between';
+          row.style.gap = '8px';
+          row.style.borderColor = '#ef4444';
+          row.innerHTML = `
+            <div>
+              <div style="font-weight:800;color:#fecaca;">#${k} • ${fmtLeft(b.expiresAt)}</div>
+              <div style="font-size:11px;color:var(--muted);">${b.reason || L.banReasonDef}</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-emerald lift-ban-btn" data-house="${k}">${L.liftBan}</button>
+          `;
+          listEl.appendChild(row);
+        });
+        listEl.querySelectorAll('.lift-ban-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const hKey = btn.dataset.house;
+            const cur = pruneBans();
+            delete cur[hKey];
+            writeStore(KEYS.bans, cur);
+            if (channel) channel.postMessage({ kind: 'BAN_SYNC', action: 'LIFT', houseNumber: Number(hKey) });
+            syncBanUI();
+            renderDirectory();
+            showBanner(`#${hKey} ban lifted.`, 'ok');
+          });
+        });
+      }
+
+      document.getElementById('adminToggleBtn').addEventListener('click', () => {
+        const L = t();
+        const drawer = document.getElementById('adminDrawer');
+        const opening = drawer.classList.contains('hidden');
+        drawer.classList.toggle('hidden', !opening);
+        document.getElementById('adminToggleBtn').textContent = opening ? L.closeBtn : L.openBtn;
+        document.getElementById('adminAuthPanel').classList.toggle('hidden', adminUnlocked);
+        document.getElementById('adminControlsPanel').classList.toggle('hidden', !adminUnlocked);
+        syncBanUI();
+      });
+      document.getElementById('closeAdminBtn').addEventListener('click', () => {
+        document.getElementById('adminDrawer').classList.add('hidden');
+        document.getElementById('adminToggleBtn').textContent = t().openBtn;
+      });
+      document.getElementById('adminUnlockBtn').addEventListener('click', () => {
+        if (document.getElementById('adminPinInput').value.trim() === getPin()) {
+          adminUnlocked = true;
+          document.getElementById('adminAuthPanel').classList.add('hidden');
+          document.getElementById('adminControlsPanel').classList.remove('hidden');
+          document.getElementById('adminPinInput').value = '';
+          syncBanUI();
+          renderNotes();
+          showBanner('Admin unlocked.', 'ok');
+        } else {
+          showBanner('Invalid PIN (default: 1234).', 'warn');
+        }
+      });
+      document.getElementById('saveAdminPinBtn').addEventListener('click', () => {
+        const nextPin = document.getElementById('newAdminPinInput').value.trim();
+        if (nextPin.length < 4) { showBanner('PIN must be at least 4 digits.', 'warn'); return; }
+        writeStore(KEYS.adminPin, nextPin);
+        document.getElementById('newAdminPinInput').value = '';
+        showBanner('Admin PIN updated.', 'ok');
+      });
+      document.getElementById('applyBanBtn').addEventListener('click', () => {
+        const L = t();
+        const hNum = Number(document.getElementById('banHouseSelect').value) || 1;
+        const reason = document.getElementById('banReasonInput').value.trim() || L.banReasonDef;
+        const bans = pruneBans();
+        const rec = { houseNumber: hNum, reason, bannedAt: Date.now(), expiresAt: Date.now() + SEVEN_DAYS_MS };
+        bans[String(hNum)] = rec;
+        writeStore(KEYS.bans, bans);
+        if (channel) channel.postMessage({ kind: 'BAN_SYNC', action: 'BAN', record: rec });
+        syncBanUI();
+        renderDirectory();
+        showBanner(`#${hNum} blocked for 7 days (Notes-only).`, 'alert');
+      });
+
+      function collectMembers(prefix) {
+        const out = [];
+        for (let i = 1; i <= 6; i++) {
+          const name = document.getElementById(`${prefix}Name${i}`).value.trim();
+          const phone = document.getElementById(`${prefix}Phone${i}`).value.trim();
+          if (name || phone) out.push({ name, phone });
+        }
+        return out;
+      }
+      function fillMembers(prefix, list) {
+        for (let i = 1; i <= 6; i++) {
+          const m = (list && list[i - 1]) || { name: '', phone: '' };
+          document.getElementById(`${prefix}Name${i}`).value = m.name || '';
+          document.getElementById(`${prefix}Phone${i}`).value = m.phone || '';
+        }
+      }
+
+      function applyScreenState() {
+        const L = t();
+        const regScreen = document.getElementById('regScreen');
+        const mainScreen = document.getElementById('mainScreen');
+        const bottomNav = document.getElementById('bottomNav');
+
+        if (!currentAccount) {
+          regScreen.classList.add('is-active');
+          mainScreen.classList.remove('is-active');
+          bottomNav.classList.add('hidden');
+          document.getElementById('hdrHouseBadge').textContent = 'SOS';
+          document.getElementById('hdrTitle').textContent = 'Neighbor SOS';
+          document.getElementById('hdrSubtitle').textContent = L.regHeading;
+          goRegStep(regStep);
+        } else {
+          regScreen.classList.remove('is-active');
+          mainScreen.classList.add('is-active');
+          bottomNav.classList.remove('hidden');
+
+          const nearList = Array.isArray(currentAccount.nearbyFour) ? currentAccount.nearbyFour : [2, 3, 4, 5];
+          const pastBurglary = Boolean(currentAccount.pastBurglary);
+
+          document.getElementById('hdrHouseBadge').textContent = `#${currentAccount.houseNumber}`;
+          document.getElementById('hdrTitle').textContent = currentAccount.nickname;
+          document.getElementById('hdrSubtitle').textContent = `${currentAccount.ownerName} • ${L.nearbyPrefix}: ${nearList.map((n) => '#' + n).join(', ')}`;
+
+          document.getElementById('profileHousePill').textContent = `${L.housePrefix} #${currentAccount.houseNumber}`;
+          document.getElementById('profileOwnerName').textContent = currentAccount.ownerName;
+          document.getElementById('profileNickname').textContent = currentAccount.nickname;
+          document.getElementById('profileMeta').textContent = `${currentAccount.ownerPhone} • ${L.nearbyPrefix}: ${nearList.map((n) => '#' + n).join(', ')}`;
+          const bBadge = document.getElementById('burglaryBadge');
+          bBadge.textContent = L.priorBadge;
+          bBadge.classList.toggle('hidden', !pastBurglary);
+          document.getElementById('noteAuthorPreview').textContent = `#${currentAccount.houseNumber} • ${currentAccount.nickname} (${currentAccount.ownerName})`;
+
+          document.getElementById('editOwnerName').value = currentAccount.ownerName;
+          document.getElementById('editNickname').value = currentAccount.nickname;
+          document.getElementById('editOwnerPhone').value = currentAccount.ownerPhone;
+          document.getElementById('editBurglaryYes').checked = pastBurglary;
+          document.getElementById('editBurglaryNo').checked = !pastBurglary;
+          ['editNear1', 'editNear2', 'editNear3', 'editNear4'].forEach((id, i) => {
+            document.getElementById(id).value = String(nearList[i] || (i + 1));
+          });
+          fillMembers('editMem', currentAccount.members || []);
+          renderDirectory();
+          renderNotes();
+        }
+      }
+
+      document.getElementById('regForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const ownerName = document.getElementById('ownerName').value.trim();
+        const nickname = document.getElementById('houseNickname').value.trim();
+        const ownerPhone = document.getElementById('ownerPhone').value.trim();
+        const houseNumber = Number(document.getElementById('houseNumber').value) || 1;
+        if (!ownerName || !nickname || !ownerPhone) { showBanner('Owner name, nickname & phone are required.', 'warn'); return; }
+
+        const nearbyFour = [
+          Number(document.getElementById('regNear1').value),
+          Number(document.getElementById('regNear2').value),
+          Number(document.getElementById('regNear3').value),
+          Number(document.getElementById('regNear4').value)
+        ];
+        const pastBurglary = document.getElementById('regBurglaryYes').checked;
+        const acc = { ownerName, nickname, ownerPhone, houseNumber, nearbyFour, members: collectMembers('regMem'), pastBurglary, registeredAt: new Date().toISOString() };
+
+        currentAccount = acc;
+        writeStore(KEYS.account, acc);
+        setHouseBurglaryFlag(houseNumber, pastBurglary);
+        const dir = readStore(KEYS.directory, {});
+        dir[houseNumber] = { houseNumber, ownerName, nickname, ownerPhone, nearbyFour, pastBurglary };
+        writeStore(KEYS.directory, dir);
+
+        applyScreenState();
+        syncBanUI();
+        switchNav('home');
+        showBanner(`#${houseNumber} (${nickname}) registered & locked.`, 'ok');
+      });
+
+      document.getElementById('saveAccountBtn').addEventListener('click', () => {
+        if (!currentAccount || getBan(currentAccount.houseNumber)) return;
+        const ownerName = document.getElementById('editOwnerName').value.trim();
+        const nickname = document.getElementById('editNickname').value.trim();
+        const ownerPhone = document.getElementById('editOwnerPhone').value.trim();
+        if (!ownerName || !nickname || !ownerPhone) { showBanner('Owner name, nickname & phone cannot be empty.', 'warn'); return; }
+        const nearbyFour = [
+          Number(document.getElementById('editNear1').value),
+          Number(document.getElementById('editNear2').value),
+          Number(document.getElementById('editNear3').value),
+          Number(document.getElementById('editNear4').value)
+        ];
+        const pastBurglary = document.getElementById('editBurglaryYes').checked;
+        currentAccount = { ...currentAccount, ownerName, nickname, ownerPhone, nearbyFour, members: collectMembers('editMem'), pastBurglary };
+        writeStore(KEYS.account, currentAccount);
+        setHouseBurglaryFlag(currentAccount.houseNumber, pastBurglary);
+        const dir = readStore(KEYS.directory, {});
+        dir[currentAccount.houseNumber] = { houseNumber: currentAccount.houseNumber, ownerName, nickname, ownerPhone, nearbyFour, pastBurglary };
+        writeStore(KEYS.directory, dir);
+        applyScreenState();
+        showBanner('Account updated.', 'ok');
+      });
+
+      document.getElementById('unregisterBtn').addEventListener('click', () => {
+        if (currentAccount && getBan(currentAccount.houseNumber)) return;
+        const L = t();
+        const btn = document.getElementById('unregisterBtn');
+        if (!unregConfirm) {
+          unregConfirm = true;
+          btn.textContent = L.unregisterConfirm;
+          setTimeout(() => { unregConfirm = false; btn.textContent = t().unregister; }, 4000);
+          return;
+        }
+        unregConfirm = false;
+        btn.textContent = L.unregister;
+        removeStore(KEYS.account);
+        currentAccount = null;
+        regStep = 1;
+        document.getElementById('regForm').reset();
+        applyScreenState();
+        syncBanUI();
+        showBanner('Account unregistered.', 'info');
+      });
+
+      function switchNav(nav) {
+        document.getElementById('tab-home').classList.toggle('hidden', nav !== 'home');
+        document.getElementById('tab-notifications').classList.toggle('hidden', nav !== 'notifications');
+        document.getElementById('tab-directory').classList.toggle('hidden', nav !== 'directory');
+        document.getElementById('tab-account').classList.toggle('hidden', nav !== 'account');
+        document.querySelectorAll('.nav-item').forEach((el) => el.classList.toggle('active', el.dataset.nav === nav));
+        if (nav === 'home') renderNotes();
+        if (nav === 'notifications') renderAlerts();
+        if (nav === 'directory') renderDirectory();
+      }
+      document.querySelectorAll('.nav-item').forEach((el) => el.addEventListener('click', () => switchNav(el.dataset.nav)));
+
+      function noteCatLabel(key) {
+        const L = t();
+        if (key === 'road') return L.noteRoad;
+        if (key === 'utility') return L.noteUtility;
+        return L.noteGeneral;
+      }
+
+      function renderNotes() {
+        const L = t();
+        const notes = readStore(KEYS.notes, []);
+        const badge = document.getElementById('notesCountBadge');
+        const feed = document.getElementById('notesFeed');
+        if (badge) badge.textContent = `${notes.length}`;
+        if (!feed) return;
+        if (!notes.length) {
+          feed.innerHTML = `<div style="color:var(--muted);font-size:12px;text-align:center;padding:12px;">${L.noNotes}</div>`;
+          return;
+        }
+        feed.innerHTML = '';
+        notes.forEach((n) => {
+          const canDelete = adminUnlocked || (currentAccount && !getBan(currentAccount.houseNumber) && Number(currentAccount.houseNumber) === Number(n.houseNumber));
+          const timeStr = new Date(n.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          const item = document.createElement('div');
+          item.className = 'note-item';
+          item.innerHTML = `
+            <div class="note-meta">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+                <span class="note-tag">${noteCatLabel(n.categoryKey)}</span>
+                <strong style="color:var(--text);">#${n.houseNumber} • ${n.nickname}</strong>
+                <span>(${n.ownerName})</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span>${timeStr}</span>
+                ${canDelete ? `<button type="button" class="btn btn-sm btn-rose del-note-btn" data-id="${n.id}">${L.deleteBtn}</button>` : ''}
+              </div>
+            </div>
+            <div class="note-body"></div>
+          `;
+          item.querySelector('.note-body').textContent = n.text;
+          feed.appendChild(item);
+        });
+        feed.querySelectorAll('.del-note-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.id;
+            const cur = readStore(KEYS.notes, []).filter((x) => x.id !== id);
+            writeStore(KEYS.notes, cur);
+            if (channel) channel.postMessage({ kind: 'NOTE_SYNC', action: 'DELETE', id });
+            renderNotes();
+          });
+        });
+      }
+
+      document.getElementById('noteForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!currentAccount || getBan(currentAccount.houseNumber)) return;
+        const text = document.getElementById('noteTextInput').value.trim();
+        if (!text) { showBanner('Please enter a note message.', 'warn'); return; }
+        const note = {
+          id: `note-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          houseNumber: currentAccount.houseNumber,
+          nickname: currentAccount.nickname,
+          ownerName: currentAccount.ownerName,
+          categoryKey: document.getElementById('noteCategorySelect').value || 'general',
+          text,
+          timestamp: new Date().toISOString()
+        };
+        const list = readStore(KEYS.notes, []);
+        list.unshift(note);
+        writeStore(KEYS.notes, list.slice(0, 50));
+        if (channel) channel.postMessage({ kind: 'NOTE_SYNC', action: 'ADD', note });
+        document.getElementById('noteTextInput').value = '';
+        renderNotes();
+      });
+
+      let selectedCatKey = 'burglary';
+      let alertFilter = 'all';
+
+      function syncCategoryBadge() {
+        const L = t();
+        const map = { burglary: L.catBurglary, medical: L.catMedical, suspicious: L.catSuspicious };
+        document.getElementById('selectedCategoryBadge').textContent = map[selectedCatKey] || L.catBurglary;
+      }
+      document.querySelectorAll('.cat-card').forEach((c) => {
+        c.addEventListener('click', () => {
+          selectedCatKey = c.dataset.cat;
+          syncCategoryBadge();
+          document.querySelectorAll('.cat-card').forEach((x) => x.classList.toggle('active', x.dataset.cat === selectedCatKey));
+        });
+      });
+
+      function updateUnreadBadge() {
+        const unread = readStore(KEYS.alerts, []).filter((a) => !a.read).length;
+        const badge = document.getElementById('unreadBadge');
+        badge.textContent = String(unread);
+        badge.classList.toggle('hidden', unread === 0);
+      }
+
+      function renderAlerts() {
+        const L = t();
+        const list = readStore(KEYS.alerts, []);
+        const filtered = list.filter((a) => alertFilter === 'unread' ? !a.read : (alertFilter === 'read' ? Boolean(a.read) : true));
+        const feed = document.getElementById('alertsFeed');
+        if (!filtered.length) {
+          feed.innerHTML = `<div style="color:var(--muted);font-size:12px;text-align:center;padding:14px;">${L.noAlerts}</div>`;
+          updateUnreadBadge();
+          return;
+        }
+        feed.innerHTML = '';
+        filtered.forEach((a) => {
+          const item = document.createElement('div');
+          const repeatRed = isAlertRepeatBurglaryActive(a);
+          item.className = `feed-item ${repeatRed ? 'repeat-burglary-alert' : (a.read ? 'is-read' : '')}`;
+          const timeStr = new Date(a.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          const catText = a.isPing ? L.testPing : (a.categoryKey === 'burglary' ? L.catBurglary : (a.categoryKey === 'medical' ? L.catMedical : L.catSuspicious));
+          item.innerHTML = `
+            <div style="display:flex;justify-content:space-between;gap:8px;font-weight:800;">
+              <span>#${a.houseNumber} (${a.nickname}) • ${catText}</span>
+              <span style="color:${repeatRed ? '#fecaca' : 'var(--muted)'};">${timeStr}</span>
+            </div>
+            <div style="margin-top:4px;">
+              ${a.silent ? `${L.silentSos} • ` : ''}
+              ${repeatRed ? `<strong style="color:#ffffff;">${L.repeatBadge}</strong>` : a.ownerName}
+            </div>
+            <div style="margin-top:6px;display:flex;justify-content:flex-end;">
+              ${a.read ? '' : `<button type="button" class="btn btn-sm btn-emerald mark-read-btn" data-id="${a.id}">${L.markAllRead}</button>`}
+            </div>
+          `;
+          feed.appendChild(item);
+        });
+        feed.querySelectorAll('.mark-read-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.id;
+            writeStore(KEYS.alerts, readStore(KEYS.alerts, []).map((x) => (x.id === id ? { ...x, read: true } : x)));
+            renderAlerts();
+          });
+        });
+        updateUnreadBadge();
+      }
+
+      function setAlertFilter(mode) {
+        alertFilter = mode;
+        document.getElementById('filterAllBtn').className = mode === 'all' ? 'btn btn-sm btn-sky' : 'btn btn-sm';
+        document.getElementById('filterUnreadBtn').className = mode === 'unread' ? 'btn btn-sm btn-sky' : 'btn btn-sm';
+        document.getElementById('filterReadBtn').className = mode === 'read' ? 'btn btn-sm btn-sky' : 'btn btn-sm';
+        renderAlerts();
+      }
+      document.getElementById('filterAllBtn').addEventListener('click', () => setAlertFilter('all'));
+      document.getElementById('filterUnreadBtn').addEventListener('click', () => setAlertFilter('unread'));
+      document.getElementById('filterReadBtn').addEventListener('click', () => setAlertFilter('read'));
+      document.getElementById('markAllReadBtn').addEventListener('click', () => {
+        writeStore(KEYS.alerts, readStore(KEYS.alerts, []).map((x) => ({ ...x, read: true })));
+        renderAlerts();
+      });
+      document.getElementById('clearAlertsBtn').addEventListener('click', () => {
+        writeStore(KEYS.alerts, []);
+        renderAlerts();
+        renderDirectory();
+      });
+
+      function sendAlert(isPing) {
+        if (!currentAccount) return;
+        const ban = getBan(currentAccount.houseNumber);
+        if (ban) {
+          syncBanUI();
+          showBanner(`#${currentAccount.houseNumber} blocked (${fmtLeft(ban.expiresAt)}) — Notes-only mode.`, 'alert');
+          return;
+        }
+        const nowMs = Date.now();
+        const isBurglarySos = !isPing && selectedCatKey === 'burglary';
+        const hadPriorInMonth = isBurglarySos && (Boolean(currentAccount.pastBurglary) || hasPriorBurglaryInMonth(currentAccount.houseNumber, nowMs));
+        const payload = {
+          id: `${nowMs}-${Math.random().toString(36).slice(2, 7)}`,
+          isPing,
+          houseNumber: currentAccount.houseNumber,
+          nickname: currentAccount.nickname,
+          ownerName: currentAccount.ownerName,
+          categoryKey: isPing ? 'ping' : selectedCatKey,
+          silent: document.getElementById('silentSosChk').checked,
+          repeatBurglaryHighlight: hadPriorInMonth,
+          timestamp: new Date(nowMs).toISOString(),
+          read: false
+        };
+        if (isBurglarySos) recordBurglaryEvent(currentAccount.houseNumber, nowMs);
+        const list = readStore(KEYS.alerts, []);
+        list.unshift(payload);
+        writeStore(KEYS.alerts, list.slice(0, 60));
+        if (channel) channel.postMessage({ kind: 'ALERT', payload });
+        renderAlerts();
+        renderDirectory();
+        showBanner(`SOS dispatched: #${currentAccount.houseNumber} (${currentAccount.nickname})${hadPriorInMonth ? ' — 7d RED repeat alert' : ''}`, isPing ? 'info' : 'alert');
+      }
+
+      document.getElementById('sosDispatchBtn').addEventListener('click', () => sendAlert(false));
+      document.getElementById('testPingBtn').addEventListener('click', () => sendAlert(true));
+
+      if (channel) {
+        channel.onmessage = (ev) => {
+          const msg = ev && ev.data;
+          if (!msg) return;
+          if (msg.kind === 'LANG_SYNC' && msg.lang) { applyLanguage(msg.lang, false); return; }
+          if (msg.kind === 'NOTE_SYNC') {
+            let cur = readStore(KEYS.notes, []);
+            if (msg.action === 'ADD' && msg.note && !cur.some((x) => x.id === msg.note.id)) {
+              cur.unshift(msg.note);
+              writeStore(KEYS.notes, cur.slice(0, 50));
+            } else if (msg.action === 'DELETE' && msg.id) {
+              cur = cur.filter((x) => x.id !== msg.id);
+              writeStore(KEYS.notes, cur);
+            } else if (msg.action === 'CLEAR') {
+              writeStore(KEYS.notes, []);
+            }
+            renderNotes();
+            return;
+          }
+          if (msg.kind === 'BAN_SYNC') {
+            const bans = pruneBans();
+            if (msg.action === 'BAN' && msg.record) bans[String(msg.record.houseNumber)] = msg.record;
+            if (msg.action === 'LIFT' && msg.houseNumber) delete bans[String(msg.houseNumber)];
+            writeStore(KEYS.bans, bans);
+            syncBanUI();
+            renderDirectory();
+            return;
+          }
+          if (msg.kind === 'ALERT' && msg.payload) {
+            if (getBan(msg.payload.houseNumber)) return;
+            if (msg.payload.categoryKey === 'burglary') {
+              recordBurglaryEvent(msg.payload.houseNumber, new Date(msg.payload.timestamp).getTime() || Date.now());
+            }
+            const list = readStore(KEYS.alerts, []);
+            list.unshift({ ...msg.payload, read: false });
+            writeStore(KEYS.alerts, list.slice(0, 60));
+            renderAlerts();
+            renderDirectory();
+            triggerIncomingCallOverlay(msg.payload);
+          }
+        };
+      }
+
+      window.addEventListener('storage', (ev) => {
+        if (ev.key === KEYS.lang) applyLanguage(readStore(KEYS.lang, 'mix'), false);
+        if (ev.key === KEYS.alerts) { renderAlerts(); renderDirectory(); }
+        if (ev.key === KEYS.notes) renderNotes();
+        if (ev.key === KEYS.bans) { syncBanUI(); renderDirectory(); }
+        if (ev.key === KEYS.burglaryHistory) { renderDirectory(); renderAlerts(); }
+      });
+
+      function renderDirectory() {
+        const L = t();
+        const q = (document.getElementById('dirSearchInput').value || '').trim().toLowerCase();
+        const sort = document.getElementById('dirSortSelect').value;
+        const dir = readStore(KEYS.directory, {});
+        const repeatHouses = getActiveRepeatBurglaryHouseSet();
+        const rows = [];
+
+        for (let i = 1; i <= 30; i++) {
+          const entry = dir[i] || null;
+          const ban = getBan(i);
+          const isSelf = currentAccount && Number(currentAccount.houseNumber) === i;
+          const repeatBurglary = repeatHouses.has(i);
+          const priorFlag = Boolean(entry && entry.pastBurglary) || hasPriorBurglaryInMonth(i);
+          rows.push({ i, entry, ban, isSelf, repeatBurglary, priorFlag });
+        }
+
+        if (sort === 'alpha') {
+          rows.sort((a, b) => {
+            const an = (a.entry && (a.entry.nickname || a.entry.ownerName)) || `${L.housePrefix} ${a.i}`;
+            const bn = (b.entry && (b.entry.nickname || b.entry.ownerName)) || `${L.housePrefix} ${b.i}`;
+            return an.localeCompare(bn, ['si', 'en']);
+          });
+        }
+
+        const list = document.getElementById('directoryList');
+        list.innerHTML = '';
+        rows.filter((r) => {
+          if (!q) return true;
+          const hay = `${r.i} ${r.entry ? (r.entry.ownerName + ' ' + r.entry.nickname + ' ' + r.entry.ownerPhone) : ''}`.toLowerCase();
+          return hay.includes(q);
+        }).forEach((r) => {
+          const card = document.createElement('div');
+          const cls = ['dir-card'];
+          if (r.repeatBurglary) cls.push('repeat-burglary');
+          else if (r.ban) cls.push('banned');
+          else if (r.isSelf) cls.push('self');
+          card.className = cls.join(' ');
+          const statusText = r.repeatBurglary ? L.repeatBadge : (r.ban ? L.bannedTag : (r.entry ? L.registered : L.unregistered));
+          const statusColor = r.repeatBurglary ? '#fecaca' : (r.ban ? '#fca5a5' : (r.entry ? '#6ee7b7' : '#64748b'));
+
+          if (r.entry) {
+            const near = (r.entry.nearbyFour || []).map((n) => '#' + n).join(', ');
+            card.innerHTML = `
+              <div style="display:flex;justify-content:space-between;gap:6px;font-weight:800;">
+                <span>${L.housePrefix} #${r.i} ${r.isSelf ? L.yourHouse : ''}</span>
+                <span style="color:${statusColor};">${statusText}</span>
+              </div>
+              <div style="margin-top:4px;font-weight:700;">${r.entry.nickname}</div>
+              <div style="font-size:11px;color:var(--muted);">${r.entry.ownerName} • ${r.entry.ownerPhone}</div>
+              <div style="font-size:11px;color:var(--sky);margin-top:2px;">${L.nearbyPrefix}: ${near || '—'}</div>
+              ${r.priorFlag ? `<div style="font-size:11px;color:#fcd34d;margin-top:3px;font-weight:700;">${L.priorBadge}</div>` : ''}
+            `;
+          } else {
+            card.innerHTML = `
+              <div style="display:flex;justify-content:space-between;gap:6px;color:var(--muted);font-weight:700;">
+                <span>${L.housePrefix} #${r.i}</span>
+                <span style="color:${statusColor};">${statusText}</span>
+              </div>
+              ${r.priorFlag ? `<div style="font-size:11px;color:#fcd34d;margin-top:4px;font-weight:700;">${L.priorBadge}</div>` : ''}
+            `;
+          }
+          list.appendChild(card);
+        });
+      }
+
+      document.getElementById('dirSearchInput').addEventListener('input', renderDirectory);
+      document.getElementById('dirSortSelect').addEventListener('change', renderDirectory);
+
+      const soundBtn = document.getElementById('soundToggleBtn');
+      function syncSoundBtn() { soundBtn.textContent = soundOn ? t().soundOn : t().soundOff; }
+      soundBtn.addEventListener('click', () => {
+        soundOn = !soundOn;
+        writeStore(KEYS.sound, soundOn);
+        syncSoundBtn();
+        if (soundOn) playClick(true);
+      });
+      document.getElementById('testClickBtn').addEventListener('click', () => {
+        playClick(true);
+        showBanner('Sound check OK.', 'info');
+      });
+
+      function boot() {
+        soundOn = readStore(KEYS.sound, true) !== false;
+        currentAccount = readStore(KEYS.account, null);
+        pruneBurglaryHistory();
+        applyLanguage(readStore(KEYS.lang, 'mix'), false);
+        setInterval(() => { syncBanUI(); pruneBurglaryHistory(); renderAlerts(); renderDirectory(); }, 30000);
+      }
+
+      try { boot(); } catch (err) {
+        showBanner(`Init error: ${err.message}`, 'warn');
+        document.getElementById('regScreen').classList.add('is-active');
+      }
+    })();
+  </script>
+</body>
+</html>
