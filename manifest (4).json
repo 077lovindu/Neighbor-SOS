@@ -1,0 +1,18 @@
+{
+  "background_color": "#da3232",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "Neighbor-SOS",
+  "orientation": "any",
+  "scope": "Neighbor-SOS/",
+  "short_name": "Neighbor-SOS",
+  "start_url": "/Neighbor-SOS/",
+  "theme_color": "#da3232",
+  "id": "com.Neighbor-SOS",
+  "description": "A community safety and emergency alert application designed for neighborhood residents to quickly report and respond to incidents, ensuring rapid local support and communication.",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "fullscreen"
+  ]
+}
